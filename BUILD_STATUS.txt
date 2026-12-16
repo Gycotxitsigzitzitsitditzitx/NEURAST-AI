@@ -1,0 +1,4 @@
+NEURAST AI initial build scaffold.
+This archive contains a GitHub Actions workflow and a branding script.
+It does not contain a prebuilt APK or a GGUF model.
+The first workflow run must be completed successfully before an APK exists.
