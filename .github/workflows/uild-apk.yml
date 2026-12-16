@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - ".github/workflows/build-apk.yml"
+      - ".github/workflows/uild-apk.yml"
 
 permissions:
   contents: read
@@ -14,6 +14,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+
     steps:
       - name: Checkout NEURAST
         uses: actions/checkout@v4
@@ -30,21 +31,36 @@ jobs:
           set -e
           mkdir app
           cp -a upstream/examples/llama.android/. app/
+
           python3 - <<'PY'
           from pathlib import Path
           import re
+
           root = Path("app")
           p = root / "app/build.gradle.kts"
           s = p.read_text()
-          s = s.replace('namespace = "com.example.llama"', 'namespace = "com.neurast.ai"')
-          s = s.replace('applicationId = "com.example.llama.aichat"', 'applicationId = "com.neurast.ai"')
+
+          s = s.replace(
+              'namespace = "com.example.llama"',
+              'namespace = "com.neurast.ai"'
+          )
+          s = s.replace(
+              'applicationId = "com.example.llama.aichat"',
+              'applicationId = "com.neurast.ai"'
+          )
           p.write_text(s)
+
           for p in (root / "app/src/main").rglob("strings.xml"):
               s = p.read_text()
-              s = re.sub(r'(<string name="app_name">).*?(</string>)',
-                         lambda m: m.group(1) + "NEURAST AI" + m.group(2), s, count=1)
+              s = re.sub(
+                  r'(<string name="app_name">).*?(</string>)',
+                  lambda m: m.group(1) + "NEURAST AI" + m.group(2),
+                  s,
+                  count=1
+              )
               p.write_text(s)
           PY
+
           chmod +x app/gradlew
 
       - name: Set up Java
@@ -54,10 +70,14 @@ jobs:
           java-version: "17"
 
       - name: Set up Android
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android tools
-        run: sdkmanager "ndk;29.0.13113456" "cmake;3.31.6" "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          sdkmanager "ndk;29.0.13113456" \
+            "cmake;3.31.6" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
 
       - name: Build APK
         working-directory: app
